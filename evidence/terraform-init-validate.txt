@@ -1,0 +1,179 @@
+# Terraform 实跑证据：fmt / init / validate
+#
+# 说明：本机没有云凭证，三环境与 bootstrap 都用 init -backend=false
+# （只下载 provider 与模块，不连 OSS 远程状态），因此该证据不依赖客户账号。
+# 有凭证时 make init ENV=dev 会连接 OSS + OTS；这里验证的是同一份配置结构。
+
+## 0. terraform fmt -recursive -check -diff（0 = 已格式化）
+$ terraform fmt -recursive -check -diff
+[exit 0]
+
+
+## envs/dev
+
+$ terraform providers lock -platform=windows_amd64 -platform=linux_amd64
+[exit 1]
+╷
+│ Error: Module not installed
+│ 
+│   on main.tf line 16:
+│   16: module "network" {
+│ 
+│ This module is not yet installed. Run "terraform init" to install all
+│ modules required by this configuration.
+╵
+
+╷
+│ Error: Module not installed
+│ 
+│   on main.tf line 22:
+│   22: module "security_group" {
+│ 
+│ This module is not yet installed. Run "terraform init" to install all
+│ modules required by this configuration.
+╵
+
+╷
+│ Error: Module not installed
+│ 
+│   on main.tf line 28:
+│   28: module "postgres" {
+│ 
+│ This module is not yet installed. Run "terraform init" to install all
+│ modules required by this configuration.
+╵
+
+╷
+│ Error: Module not installed
+│ 
+│   on main.tf line 34:
+│   34: module "redis" {
+│ 
+│ This module is not yet installed. Run "terraform init" to install all
+│ modules required by this configuration.
+╵
+
+╷
+│ Error: Module not installed
+│ 
+│   on main.tf line 40:
+│   40: module "oss" {
+│ 
+│ This module is not yet installed. Run "terraform init" to install all
+│ modules required by this configuration.
+╵
+
+╷
+│ Error: Module not installed
+│ 
+│   on main.tf line 46:
+│   46: module "kms" {
+│ 
+│ This module is not yet installed. Run "terraform init" to install all
+│ modules required by this configuration.
+╵
+
+╷
+│ Error: Module not installed
+│ 
+│   on main.tf line 52:
+│   52: module "bastion" {
+│ 
+│ This module is not yet installed. Run "terraform init" to install all
+│ modules required by this configuration.
+╵
+
+╷
+│ Error: Module not installed
+│ 
+│   on main.tf line 58:
+│   58: module "compute" {
+│ 
+│ This module is not yet installed. Run "terraform init" to install all
+│ modules required by this configuration.
+╵
+
+
+$ terraform init -backend=false -input=false
+[exit 0]
+Initializing modules...
+- postgres in ..\..\modules\postgres
+- oss in ..\..\modules\oss
+- network in ..\..\modules\network
+- kms in ..\..\modules\kms
+- bastion in ..\..\modules\bastion
+- compute in ..\..\modules\compute
+- redis in ..\..\modules\redis
+- security_group in ..\..\modules\security_group
+
+Initializing provider plugins...
+- Reusing version 1.231.0 of aliyun/alicloud from the dependency lock file
+- Using aliyun/alicloud v1.231.0 from the shared cache directory
+
+Terraform has been successfully initialized!
+
+$ terraform validate
+[exit 0]
+Success! The configuration is valid.
+
+## envs/test
+
+$ terraform init -backend=false -input=false
+[exit 0]
+Initializing modules...
+- security_group in ..\..\modules\security_group
+- postgres in ..\..\modules\postgres
+- kms in ..\..\modules\kms
+- oss in ..\..\modules\oss
+- redis in ..\..\modules\redis
+- compute in ..\..\modules\compute
+- bastion in ..\..\modules\bastion
+- network in ..\..\modules\network
+
+Initializing provider plugins...
+- Reusing version 1.231.0 of aliyun/alicloud from the dependency lock file
+- Using aliyun/alicloud v1.231.0 from the shared cache directory
+
+Terraform has been successfully initialized!
+
+$ terraform validate
+[exit 0]
+Success! The configuration is valid.
+
+## envs/prod
+
+$ terraform init -backend=false -input=false
+[exit 0]
+Initializing modules...
+- security_group in ..\..\modules\security_group
+- postgres in ..\..\modules\postgres
+- network in ..\..\modules\network
+- oss in ..\..\modules\oss
+- compute in ..\..\modules\compute
+- bastion in ..\..\modules\bastion
+- kms in ..\..\modules\kms
+- redis in ..\..\modules\redis
+
+Initializing provider plugins...
+- Reusing version 1.231.0 of aliyun/alicloud from the dependency lock file
+- Using aliyun/alicloud v1.231.0 from the shared cache directory
+
+Terraform has been successfully initialized!
+
+$ terraform validate
+[exit 0]
+Success! The configuration is valid.
+
+## bootstrap
+
+$ terraform init -backend=false -input=false
+[exit 0]
+Initializing provider plugins...
+- Reusing version 1.231.0 of aliyun/alicloud from the dependency lock file
+- Using aliyun/alicloud v1.231.0 from the shared cache directory
+
+Terraform has been successfully initialized!
+
+$ terraform validate
+[exit 0]
+Success! The configuration is valid.

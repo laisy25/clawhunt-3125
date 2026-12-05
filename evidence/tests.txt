@@ -1,0 +1,11 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.0, pytest-9.2.0, pluggy-1.7.0
+Using --randomly-seed=3773025419
+rootdir: C:\Users\36315\Documents\deepseek-harness\default-workspace\deliveries\clawhunt-3125
+configfile: pytest.ini
+plugins: anyio-4.15.1, hypothesis-6.170.28, cov-7.1.0, randomly-5.1.0, rerunfailures-16.7, xdist-3.8.0
+collected 31 items
+
+infra\tests\test_infra_skeleton.py ...............................       [100%]
+
+============================= 31 passed in 20.86s =============================

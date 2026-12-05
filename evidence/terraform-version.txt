@@ -1,0 +1,4 @@
+$ terraform version
+[exit 0]
+Terraform v1.17.3
+on windows_amd64

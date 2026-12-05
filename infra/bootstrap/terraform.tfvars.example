@@ -1,0 +1,16 @@
+region = "cn-shenzhen"
+
+state_buckets = {
+  dev  = "member-space-tfstate-dev"
+  test = "member-space-tfstate-test"
+  prod = "member-space-tfstate-prod"
+}
+
+lock_instance = "mspace-tflock"
+lock_table    = "tfstate_lock"
+
+tags = {
+  env         = "shared"
+  owner_team  = "platform-infra"
+  cost_center = "cc-infra-001"
+}

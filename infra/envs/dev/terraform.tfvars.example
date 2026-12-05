@@ -1,0 +1,12 @@
+# 复制为 terraform.tfvars 后按环境填写；terraform.tfvars 已被 .gitignore 排除。
+region         = "cn-shenzhen"
+project_prefix = "member-space"
+env            = "dev"
+state_bucket   = "member-space-tfstate-dev"
+lock_table     = "tfstate_lock"
+
+tags = {
+  env         = "dev"
+  owner_team  = "platform-infra"
+  cost_center = "cc-infra-001"
+}

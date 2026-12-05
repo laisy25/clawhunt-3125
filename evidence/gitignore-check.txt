@@ -1,0 +1,16 @@
+# .gitignore 生效验证（git check-ignore）
+
+IGNORED  infra/envs/dev/terraform.tfstate
+         匹配规则: infra/.gitignore:2:*.tfstate	infra/envs/dev/terraform.tfstate
+IGNORED  infra/envs/dev/prod.tfvars
+         匹配规则: infra/.gitignore:4:*.tfvars	infra/envs/dev/prod.tfvars
+IGNORED  infra/envs/dev/.terraform/providers/example
+         匹配规则: infra/.gitignore:8:.terraform/	infra/envs/dev/.terraform/providers/example
+IGNORED  infra/envs/dev/plan.out
+         匹配规则: infra/.gitignore:7:plan.out	infra/envs/dev/plan.out
+TRACKED  infra/envs/dev/terraform.tfvars.example
+         匹配规则: infra/.gitignore:5:!terraform.tfvars.example	infra/envs/dev/terraform.tfvars.example
+TRACKED  infra/envs/dev/.terraform.lock.hcl
+
+# 结论：状态文件、变量文件、.terraform/、plan.out 都被忽略；
+# terraform.tfvars.example 与 .terraform.lock.hcl 会被正常提交。

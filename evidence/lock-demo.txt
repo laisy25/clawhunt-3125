@@ -1,0 +1,56 @@
+=== 并发 plan 状态锁演示 ===
+Terraform：Terraform v1.17.3
+后端：http（LOCK/UNLOCK 协议与 oss 后端同源），本地服务 127.0.0.1:63282
+做法：A 先 plan 并持锁 12s；1s 后 B 用同一 state 执行 plan。
+
+
+[17:12:43.181] [A] 命令：terraform plan -input=false -no-color -lock-timeout=0s
+[17:12:43.241] [A] 已持锁：0837aae7-f779-47d6-812a-8eddf374bf41
+[17:12:44.241] [B] 命令：terraform plan -input=false -no-color -lock-timeout=0s
+
+[服务端事件]
+  17:12:41.379  GET     /state  200  holder=-
+  17:12:41.379  GET     /state  200  holder=-
+  17:12:43.230  GET     /state  200  holder=-
+  17:12:43.234  LOCK    /lock   200  id=0837aae7-f779-47d6-812a-8eddf374bf41  <- 先到者拿到锁
+  17:12:43.235  GET     /state  慢读 12s  持锁者=0837aae7-f779-47d6-812a-8eddf374bf41
+  17:12:44.285  GET     /state  200  holder=0837aae7-f779-47d6-812a-8eddf374bf41
+  17:12:44.289  LOCK    /lock   409  held_by=0837aae7-f779-47d6-812a-8eddf374bf41  <- 后到者被拒
+  17:12:55.235  GET     /state  200  holder=0837aae7-f779-47d6-812a-8eddf374bf41
+  17:12:55.237  UNLOCK  /lock   200  released=0837aae7-f779-47d6-812a-8eddf374bf41
+
+[A] exit=0（plan 成功后释放锁，持锁 12.0s）
+[A] 日志尾部：
+  No changes. Your infrastructure matches the configuration.
+  
+  Terraform has compared your real infrastructure against your configuration
+  and found no differences, so no changes are needed.
+
+[B] exit=1（后到者被锁拒绝）
+[B] 锁冲突原文：
+  
+  Error: Error acquiring the state lock
+  
+  Error message: HTTP remote state already locked:
+  ID=0837aae7-f779-47d6-812a-8eddf374bf41
+  Lock Info:
+    ID:        0837aae7-f779-47d6-812a-8eddf374bf41
+    Path:      /lock
+    Operation: OperationTypePlan
+    Who:       lock-demo
+    Version:   1.17.3
+    Created:   2026-12-05 09:12:44.2896 +0000 +0000
+    Info:      
+
+[B] 日志尾部：
+    Created:   2026-12-05 09:12:44.2896 +0000 +0000
+    Info:      
+  
+  
+  Terraform acquires a state lock to protect the state from being written
+  by multiple users at the same time. Please resolve the issue above and try
+  again. For most commands, you can disable locking with the "-lock=false"
+  flag, but this is not recommended.
+
+结论：A 持锁期间 B 报「Error acquiring the state lock」并非 0 退出，
+      与验收标准 2（并发 plan 后执行者被状态锁拒掉）一致。

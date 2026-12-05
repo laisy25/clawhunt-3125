@@ -1,0 +1,17 @@
+# Terraform 状态与变量文件一律不入库（仓库根，覆盖 infra/ 与所有子目录）
+*.tfstate
+*.tfstate.*
+*.tfvars
+!terraform.tfvars.example
+!*.tfvars.example
+*.tfplan
+plan.out
+.terraform/
+.terraform.tfstate.lock.info
+crash.log
+crash.*.log
+
+# 本地验证产物
+.pytest_cache/
+__pycache__/
+.tf-plugin-cache/

@@ -1,0 +1,7 @@
+# 统一 LF 换行：Makefile 的 tab、Terraform fmt 的格式都对换行敏感
+* text=auto eol=lf
+
+*.zip binary
+*.png binary
+*.jpg binary
+*.pdf binary
